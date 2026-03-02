@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planes de Estudio</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #fffdf8;
+    --surface2: #faf6ee;
+    --border: #ddd5c0;
+    --border2: #c9bfa8;
+    --accent: #5b7fa6;
+    --accent2: #c0603a;
+    --green: #3a8c5c;
+    --blue-border: #7aaee8;
+    --green-border: #6abd8f;
+    --gold-border: #e8b84b;
+    --text: #2d2820;
+    --muted: #8a7d6a;
+    --shadow: rgba(0,0,0,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family:'Nunito',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex; flex-direction:column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; border-bottom:2px solid var(--border);
+    background:var(--surface); position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 8px var(--shadow); gap:16px;
+  }
+  .header-title {
+    font-family:'Crimson Pro',serif; font-size:1.3rem; font-weight:600; color:var(--accent);
+    white-space:nowrap;
+  }
+  .header-sub { font-size:0.72rem; color:var(--muted); white-space:nowrap; }
+
+  /* ── BREADCRUMB ── */
+  .breadcrumb {
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+    padding:10px 28px; background:var(--surface);
+    border-bottom:1px solid var(--border);
+    font-size:0.72rem; color:var(--muted);
+    min-height:38px;
+  }
+  .crumb {
+    cursor:pointer; font-weight:700; color:var(--accent);
+    transition:opacity 0.14s;
+    background:none; border:none; font-family:'Nunito',sans-serif;
+    font-size:0.72rem; padding:0;
+  }
+  .crumb:hover { opacity:0.7; }
+  .crumb.current { color:var(--text); cursor:default; }
+  .crumb.current:hover { opacity:1; }
+  .crumb-sep { color:var(--border2); font-size:0.8rem; user-select:none; }
+  .breadcrumb-empty { color:var(--border2); font-style:italic; font-size:0.7rem; }
+
+  /* ── VIEWS ── */
+  .view { display:none; flex-direction:column; flex:1; }
+  .view.active { display:flex; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    display:flex; align-items:center; gap:14px;
+    padding:22px 28px 6px;
+    font-size:0.64rem; font-weight:800; letter-spacing:0.16em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* ── HERO (only on universities view) ── */
+  .hero {
+    background:var(--surface);
+    border-bottom:1.5px solid var(--border);
+    padding:48px 28px 40px;
+    text-align:center;
+  }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:0.67rem; font-weight:800; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--muted);
+    border:1.5px solid var(--border2); border-radius:20px;
+    padding:4px 14px; margin-bottom:18px; background:var(--surface2);
+  }
+  .hero h1 {
+    font-family:'Crimson Pro',serif;
+    font-size:clamp(1.9rem,4vw,2.9rem);
+    font-weight:600; line-height:1.15; color:var(--text); margin-bottom:12px;
+  }
+  .hero h1 em { font-style:italic; color:var(--accent); }
+  .hero p { font-size:0.88rem; color:var(--muted); max-width:440px; margin:0 auto; line-height:1.7; }
+
+  /* ── CONTEXT HEADER (faculties / careers views) ── */
+  .ctx-header {
+    background:var(--surface);
+    border-bottom:1.5px solid var(--border);
+    padding:24px 28px 20px;
+  }
+  .ctx-header-inner {
+    display:flex; align-items:flex-start; gap:16px; max-width:820px;
+  }
+  .ctx-icon {
+    width:44px; height:44px; flex-shrink:0; border-radius:10px;
+    border:1.5px solid var(--border); background:var(--surface2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem; font-family:'Crimson Pro',serif;
+    font-style:italic; font-weight:600; color:var(--accent);
+  }
+  .ctx-label {
+    font-size:0.62rem; font-weight:800; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:4px;
+  }
+  .ctx-title {
+    font-family:'Crimson Pro',serif; font-size:1.4rem; font-weight:600;
+    color:var(--text); line-height:1.2;
+  }
+  .ctx-subtitle { font-size:0.78rem; color:var(--muted); margin-top:4px; line-height:1.5; }
+
+  /* ── GRID ── */
+  .items-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px,1fr));
+    gap:14px;
+    padding:14px 28px 48px;
+    max-width:1060px; width:100%; margin:0 auto;
+  }
+
+  /* ── CARD ── */
+  .item-card {
+    background:var(--surface);
+    border:1.5px solid var(--border);
+    border-radius:14px;
+    text-decoration:none; color:inherit;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 2px 8px var(--shadow);
+    cursor:pointer;
+    transition:transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .item-card:hover {
+    transform:translateY(-3px);
+    box-shadow:0 8px 22px rgba(0,0,0,0.11);
+    border-color:var(--card-accent, var(--border2));
+  }
+  .card-stripe {
+    height:3px; background:var(--card-accent, var(--border2));
+    transform:scaleX(0); transform-origin:left;
+    transition:transform 0.28s ease;
+  }
+  .item-card:hover .card-stripe { transform:scaleX(1); }
+
+  .card-body {
+    padding:18px 20px 14px;
+    flex:1; display:flex; flex-direction:column; gap:10px;
+  }
+  .card-top { display:flex; align-items:flex-start; gap:13px; }
+  .card-icon {
+    width:40px; height:40px; flex-shrink:0; border-radius:9px;
+    border:1.5px solid var(--border); background:var(--surface2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem; font-family:'Crimson Pro',serif;
+    font-style:italic; font-weight:600;
+    color:var(--card-accent, var(--muted));
+  }
+  .card-type {
+    font-size:0.61rem; font-weight:800; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--card-accent, var(--muted)); margin-bottom:3px;
+  }
+  .card-title {
+    font-family:'Crimson Pro',serif; font-size:1.1rem; font-weight:600;
+    color:var(--text); line-height:1.2;
+  }
+  .card-desc { font-size:0.77rem; color:var(--muted); line-height:1.6; flex:1; }
+  .card-meta { display:flex; gap:6px; flex-wrap:wrap; }
+  .meta-tag {
+    font-size:0.63rem; font-weight:700; color:var(--muted);
+    background:rgba(0,0,0,0.04); border:1px solid var(--border);
+    border-radius:6px; padding:2px 8px; white-space:nowrap;
+  }
+  .card-footer {
+    padding:9px 20px 13px; border-top:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-cta {
+    font-size:0.71rem; font-weight:800; letter-spacing:0.04em;
+    color:var(--card-accent, var(--muted));
+  }
+  .card-arrow {
+    width:27px; height:27px; border-radius:50%;
+    border:1.5px solid var(--card-accent, var(--border2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.78rem; color:var(--card-accent, var(--muted));
+    transition:background 0.16s, color 0.16s, transform 0.16s;
+  }
+  .item-card:hover .card-arrow {
+    background:var(--card-accent, var(--border2));
+    color:var(--surface); transform:translateX(2px);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top:auto; padding:12px 28px;
+    border-top:1.5px solid var(--border); background:var(--surface);
+    text-align:center; font-size:0.67rem; color:var(--muted); letter-spacing:0.05em;
+  }
+
+  /* ── ANIMATIONS ── */
+  .animate-in {
+    animation:fadeUp 0.3s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(10px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .animate-down {
+    animation:fadeDown 0.3s ease both;
+  }
+  @keyframes fadeDown {
+    from { opacity:0; transform:translateY(-8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  @media(max-width:520px){
+    .items-grid { grid-template-columns:1fr; padding:12px 14px 32px; }
+    .hero { padding:32px 16px 26px; }
+    .section-label, .ctx-header { padding-left:16px; padding-right:16px; }
+    header { padding:12px 16px; }
+    .breadcrumb { padding:8px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">📐 Planes de Estudio</div>
+  <span class="header-sub">Interactivos</span>
+</header>
+
+<!-- BREADCRUMB -->
+<nav class="breadcrumb" id="breadcrumb">
+  <span class="breadcrumb-empty">Inicio</span>
+</nav>
+
+<!-- ══════════════════════════════
+     VIEW 1 — UNIVERSIDADES
+══════════════════════════════ -->
+<div class="view active animate-down" id="view-universities">
+  <div class="hero">
+    <div class="hero-badge">Argentina</div>
+    <h1>Explorá los<br><em>planes de estudio</em></h1>
+    <p>Navegá por universidad, facultad y carrera para acceder al plan interactivo.</p>
+  </div>
+  <div class="section-label">Universidades</div>
+  <div class="items-grid" id="grid-universities"></div>
+</div>
+
+<!-- ══════════════════════════════
+     VIEW 2 — FACULTADES
+══════════════════════════════ -->
+<div class="view" id="view-faculties">
+  <div class="ctx-header" id="ctx-universities"></div>
+  <div class="section-label">Facultades</div>
+  <div class="items-grid" id="grid-faculties"></div>
+</div>
+
+<!-- ══════════════════════════════
+     VIEW 3 — CARRERAS
+══════════════════════════════ -->
+<div class="view" id="view-careers">
+  <div class="ctx-header" id="ctx-faculties"></div>
+  <div class="section-label">Carreras</div>
+  <div class="items-grid" id="grid-careers"></div>
+</div>
+
+<footer>Planes de Estudio Interactivos</footer>
+
+<script>
+// ══════════════════════════════
+// DATA STRUCTURE
+// ══════════════════════════════
+const DATA = [
+  {
+    id: 'uba',
+    name: 'Universidad de Buenos Aires',
+    short: 'UBA',
+    icon: 'U',
+    accent: '#5b7fa6',   // --accent blue
+    desc: '',
+    tags: [],
+    faculties: [
+      {
+        id: 'exactas',
+        name: 'Facultad de Ciencias Exactas y Naturales',
+        short: 'FCEyN',
+        icon: '∑',
+        accent: '#5b7fa6',
+        desc: '',
+        tags: [],
+        careers: [
+          {
+            id: 'datos',
+            name: 'Licenciatura en Ciencias de Datos',
+            dept: 'Ciencias de Datos',
+            icon: 'Σ',
+            accent: '#7aaee8',
+            desc: '',
+            tags: [],
+            href: 'ciencias_datos.html',
+          },
+          {
+            id: 'matpura',
+            name: 'Licenciatura en Matemática Pura',
+            dept: 'Matemática',
+            icon: '∞',
+            accent: '#6abd8f',
+            desc: '',
+            tags: [],
+            href: 'matematica_pura.html',
+          },
+          {
+            id: 'matapli',
+            name: 'Licenciatura en Matemática Aplicada',
+            dept: 'Matemática',
+            icon: '∂',
+            accent: '#e8b84b',
+            desc: '',
+            tags: [],
+            href: 'matematica_aplicada.html',
+          },
+        ]
+      }
+    ]
+  }
+];
+
+// ══════════════════════════════
+// STATE
+// ══════════════════════════════
+let selectedUniversity = null;
+let selectedFaculty    = null;
+
+// ══════════════════════════════
+// HELPERS
+// ══════════════════════════════
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => {
+    v.classList.remove('active', 'animate-in', 'animate-down');
+  });
+  const el = document.getElementById('view-' + name);
+  el.classList.add('active', 'animate-in');
+}
+
+function makeCard({ icon, accent, type, title, desc, tags, cta, onClick, isLink, href }) {
+  const el = isLink ? document.createElement('a') : document.createElement('div');
+  if (isLink && href) el.href = href;
+  el.className = 'item-card animate-in';
+  el.style.setProperty('--card-accent', accent);
+  el.innerHTML = `
+    <div class="card-stripe"></div>
+    <div class="card-body">
+      <div class="card-top">
+        <div class="card-icon">${icon}</div>
+        <div>
+          <div class="card-type">${type}</div>
+          <div class="card-title">${title}</div>
+        </div>
+      </div>
+      <div class="card-desc">${desc}</div>
+      <div class="card-meta">${tags.map(t => `<span class="meta-tag">${t}</span>`).join('')}</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">${cta}</span>
+      <div class="card-arrow">→</div>
+    </div>`;
+  if (onClick) el.addEventListener('click', onClick);
+  return el;
+}
+
+function renderBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  bc.innerHTML = '';
+
+  const add = (label, onClick, isCurrent) => {
+    if (bc.children.length > 0) {
+      const sep = document.createElement('span');
+      sep.className = 'crumb-sep'; sep.textContent = '›';
+      bc.appendChild(sep);
+    }
+    const btn = document.createElement('button');
+    btn.className = 'crumb' + (isCurrent ? ' current' : '');
+    btn.textContent = label;
+    if (onClick && !isCurrent) btn.addEventListener('click', onClick);
+    bc.appendChild(btn);
+  };
+
+  add('Inicio', goHome, !selectedUniversity);
+  if (selectedUniversity) {
+    add(selectedUniversity.short, goToUniversity, !selectedFaculty);
+  }
+  if (selectedFaculty) {
+    add(selectedFaculty.short, null, true);
+  }
+}
+
+function makeCtxHeader(item, parentLabel) {
+  return `<div class="ctx-header-inner">
+    <div class="ctx-icon">${item.icon}</div>
+    <div>
+      <div class="ctx-label">${parentLabel}</div>
+      <div class="ctx-title">${item.name}</div>
+      ${item.desc ? `<div class="ctx-subtitle">${item.desc}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════
+// NAVIGATION
+// ══════════════════════════════
+function goHome() {
+  selectedUniversity = null;
+  selectedFaculty    = null;
+  renderBreadcrumb();
+  showView('universities');
+}
+
+function goToUniversity() {
+  selectedFaculty = null;
+  renderBreadcrumb();
+  renderFaculties(selectedUniversity);
+  showView('faculties');
+}
+
+function selectUniversity(uni) {
+  selectedUniversity = uni;
+  selectedFaculty    = null;
+  renderBreadcrumb();
+  renderFaculties(uni);
+  showView('faculties');
+}
+
+function selectFaculty(faculty) {
+  selectedFaculty = faculty;
+  renderBreadcrumb();
+  renderCareers(faculty);
+  showView('careers');
+}
+
+// ══════════════════════════════
+// RENDER FUNCTIONS
+// ══════════════════════════════
+function renderUniversities() {
+  const grid = document.getElementById('grid-universities');
+  grid.innerHTML = '';
+  DATA.forEach((uni, i) => {
+    const card = makeCard({
+      icon: uni.icon,
+      accent: uni.accent,
+      type: 'Universidad',
+      title: uni.name,
+      desc: uni.desc,
+      tags: uni.tags,
+      cta: `Ver facultades (${uni.faculties.length})`,
+      onClick: () => selectUniversity(uni),
+    });
+    card.style.animationDelay = (i * 0.06) + 's';
+    grid.appendChild(card);
+  });
+}
+
+function renderFaculties(uni) {
+  document.getElementById('ctx-universities').innerHTML =
+    makeCtxHeader(uni, 'Universidad');
+
+  const grid = document.getElementById('grid-faculties');
+  grid.innerHTML = '';
+  uni.faculties.forEach((fac, i) => {
+    const card = makeCard({
+      icon: fac.icon,
+      accent: fac.accent,
+      type: 'Facultad',
+      title: fac.name,
+      desc: fac.desc,
+      tags: fac.tags,
+      cta: `Ver carreras (${fac.careers.length})`,
+      onClick: () => selectFaculty(fac),
+    });
+    card.style.animationDelay = (i * 0.06) + 's';
+    grid.appendChild(card);
+  });
+}
+
+function renderCareers(faculty) {
+  document.getElementById('ctx-faculties').innerHTML =
+    makeCtxHeader(faculty, selectedUniversity ? selectedUniversity.short : 'Facultad');
+
+  const grid = document.getElementById('grid-careers');
+  grid.innerHTML = '';
+  faculty.careers.forEach((career, i) => {
+    const card = makeCard({
+      icon: career.icon,
+      accent: career.accent,
+      type: career.dept,
+      title: career.name,
+      desc: career.desc,
+      tags: career.tags,
+      cta: 'Ver plan de estudios',
+      isLink: true,
+      href: career.href,
+    });
+    card.style.animationDelay = (i * 0.06) + 's';
+    grid.appendChild(card);
+  });
+}
+
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+renderUniversities();
+renderBreadcrumb();
+</script>
+</body>
+</html>

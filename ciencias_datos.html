@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Estudios — Lic. en Ciencias de Datos</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #fffdf8;
+    --surface2: #faf6ee;
+    --border: #ddd5c0;
+    --border2: #c9bfa8;
+    --accent: #5b7fa6;
+    --accent2: #c0603a;
+    --green: #3a8c5c;
+    --green-bg: #e8f5ee;
+    --green-border: #6abd8f;
+    --yellow: #b07d2a;
+    --yellow-bg: #fdf3dc;
+    --yellow-border: #e8b84b;
+    --blue: #3a6fa6;
+    --blue-bg: #e8f0fc;
+    --blue-border: #7aaee8;
+    --purple: #7a5fa6;
+    --purple-bg: #f0ebfc;
+    --purple-border: #b09de8;
+    --text: #2d2820;
+    --muted: #8a7d6a;
+    --shadow: rgba(0,0,0,0.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:60px; }
+
+  /* HEADER */
+  header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; border-bottom:2px solid var(--border);
+    background:var(--surface); position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 8px var(--shadow);
+  }
+  header h1 { font-family:'Crimson Pro',serif; font-size:1.3rem; font-weight:600; color:var(--accent); }
+  header span { font-size:0.72rem; color:var(--muted); }
+  .back-btn { display:flex; align-items:center; gap:5px; font-size:0.72rem; font-weight:700; color:var(--muted); text-decoration:none; padding:5px 12px; border:1.5px solid var(--border2); border-radius:16px; background:var(--surface); transition:all 0.15s; white-space:nowrap; flex-shrink:0; }
+  .back-btn:hover { color:var(--accent); border-color:var(--accent); }
+
+  /* TABS */
+  .tabs { display:flex; gap:6px; padding:10px 28px; background:var(--surface); border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .tab-btn {
+    background:none; border:1.5px solid var(--border2); color:var(--muted);
+    font-family:'Nunito',sans-serif; font-size:0.78rem; font-weight:700;
+    padding:7px 16px; cursor:pointer; border-radius:20px; transition:all 0.15s;
+  }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 2px 8px rgba(91,127,166,0.3); }
+  .tab-btn:hover:not(.active) { border-color:var(--accent); color:var(--accent); background:rgba(91,127,166,0.06); }
+
+  /* LEGEND */
+  .legend {
+    display:flex; align-items:center; gap:16px;
+    padding:8px 28px; background:var(--surface2);
+    border-bottom:1px solid var(--border);
+    font-size:0.7rem; color:var(--muted); flex-wrap:wrap;
+  }
+  .legend-item { display:flex; align-items:center; gap:6px; }
+  .legend-dot { width:11px; height:11px; border-radius:3px; }
+
+  /* VIEWS */
+  .view { display:none; }
+  .view.active { display:block; }
+  #view-charts.active { display:flex; flex-direction:column; align-items:center; }
+
+  /* ===========================
+     PLAN VIEW — FULLY VERTICAL
+  =========================== */
+  #view-plan { padding:20px 140px; max-width:900px; margin:0 auto; }
+  @media(max-width:700px){ #view-plan{ padding:16px; } }
+
+  .sem-section {
+    margin-bottom:16px; background:var(--surface);
+    border:1.5px solid var(--border); border-radius:14px;
+    overflow:hidden; box-shadow:0 2px 8px var(--shadow);
+  }
+  .sem-section-header {
+    display:flex; align-items:center; gap:10px;
+    padding:10px 16px; background:var(--surface2);
+    border-bottom:1.5px solid var(--border);
+  }
+  .sem-year-badge {
+    font-size:0.65rem; font-weight:800; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--accent);
+    background:rgba(91,127,166,0.1); border:1px solid rgba(91,127,166,0.25);
+    border-radius:10px; padding:2px 8px; white-space:nowrap;
+  }
+  .sem-label { font-size:0.78rem; font-weight:700; color:var(--muted); letter-spacing:0.04em; text-transform:uppercase; }
+  .sem-hours-total { margin-left:auto; font-size:0.68rem; color:var(--muted); font-weight:600; white-space:nowrap; }
+  .sem-subjects-list { display:flex; flex-direction:column; gap:0; padding:8px; }
+  .sem-subjects-list .subject-card { margin-bottom:6px; }
+  .sem-subjects-list .subject-card:last-child { margin-bottom:0; }
+
+  /* TESIS */
+  .tesis-card {
+    background:linear-gradient(135deg,#eef3fa,#f0eef8);
+    border:2px solid #b5c9e0; border-radius:14px; padding:20px;
+    text-align:center; font-family:'Crimson Pro',serif;
+    font-size:1.05rem; font-weight:600; color:var(--accent);
+    box-shadow:0 2px 12px rgba(91,127,166,0.12); margin-bottom:16px;
+  }
+
+  /* SUBJECT CARD */
+  .subject-card {
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:8px; padding:9px 12px;
+    cursor:pointer; transition:all 0.15s;
+    position:relative; user-select:none;
+    font-size:0.82rem; font-weight:700; line-height:1.3;
+    min-height:46px; display:flex; align-items:center;
+    box-shadow:0 1px 4px var(--shadow);
+  }
+  .subject-card:hover { border-color:var(--accent); transform:translateY(-1px); box-shadow:0 4px 14px rgba(91,127,166,0.18); }
+  .subject-card.cursando { border-color:var(--blue-border); background:var(--blue-bg); }
+  .subject-card.regular  { border-color:var(--yellow-border); background:var(--yellow-bg); }
+  .subject-card.approved { border-color:var(--green-border); background:var(--green-bg); }
+  .subject-card.locked   { opacity:0.45; cursor:default; }
+  .subject-card.locked:hover { transform:none; box-shadow:0 1px 4px var(--shadow); border-color:var(--border); }
+  .subject-card.optativa { border-color:var(--purple-border); background:var(--purple-bg); }
+  .subject-card .status-dot {
+    position:absolute; top:7px; right:8px;
+    width:8px; height:8px; border-radius:50%; background:var(--border2);
+  }
+  .subject-card.cursando .status-dot { background:var(--blue-border); }
+  .subject-card.regular  .status-dot { background:var(--yellow-border); }
+  .subject-card.approved .status-dot { background:var(--green-border); }
+  .subject-name { flex:1; padding-right:8px; }
+  .subject-hours {
+    font-size:0.65rem; font-weight:600; color:var(--muted);
+    background:rgba(0,0,0,0.05); border-radius:6px;
+    padding:2px 6px; white-space:nowrap; margin-right:18px;
+    flex-shrink:0;
+  }
+  .subject-card.cursando .subject-hours { background:rgba(58,111,166,0.12); color:var(--blue); }
+  .subject-card.regular  .subject-hours { background:rgba(176,125,42,0.12); color:var(--yellow); }
+  .subject-card.approved .subject-hours { background:rgba(58,140,92,0.12); color:var(--green); }
+
+  /* OPTATIVA badge on card */
+  .opt-pts-badge {
+    font-size:0.62rem; font-weight:800; color:var(--purple);
+    background:rgba(122,95,166,0.12); border:1px solid var(--purple-border);
+    border-radius:8px; padding:1px 6px; white-space:nowrap; margin-right:18px; flex-shrink:0;
+  }
+
+  /* GRAPH */
+  #view-graph { padding:16px 28px; overflow:auto; }
+  #graph-container {
+    position:relative; width:100%;
+    height:calc(100vh - 210px); min-height:540px;
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:12px; box-shadow:0 2px 12px var(--shadow);
+  }
+  #graph-svg { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+  .graph-node {
+    position:absolute; background:var(--surface);
+    border:1.5px solid var(--border2); border-radius:8px;
+    padding:8px 12px; cursor:pointer;
+    transition:border-color 0.15s,background 0.15s,box-shadow 0.15s;
+    font-size:0.72rem; font-weight:700; text-align:center;
+    min-width:120px; max-width:155px; z-index:2; user-select:none;
+    transform:translate(-50%,-50%); box-shadow:0 2px 8px var(--shadow);
+  }
+  .graph-node:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(91,127,166,0.25); z-index:10; }
+  .graph-node.cursando { border-color:var(--blue-border); background:var(--blue-bg); }
+  .graph-node.regular  { border-color:var(--yellow-border); background:var(--yellow-bg); }
+  .graph-node.approved { border-color:var(--green-border); background:var(--green-bg); }
+  .graph-node.locked   { opacity:0.4; }
+  .graph-node.hl-prereq  { border-color:var(--accent2)!important; background:#fdeee8!important; }
+  .graph-node.hl-unlocks { border-color:var(--accent)!important; background:#eef3fa!important; }
+  .graph-node.hl-self    { border-color:var(--text)!important; box-shadow:0 0 18px rgba(45,40,32,0.18); }
+
+  /* CUSTOM */
+  #view-custom { padding:20px 28px; max-width:1200px; margin:0 auto; display:none; }
+  #view-custom.active { display:flex; gap:24px; align-items:flex-start; }
+  @media(max-width:900px){ #view-custom.active{ flex-direction:column; } }
+
+  .custom-main { flex:1; min-width:0; }
+  .custom-toolbar { display:flex; gap:12px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
+  .custom-toolbar span { font-size:0.74rem; color:var(--muted); }
+  .btn-reset {
+    background:var(--surface); border:1.5px solid var(--border2);
+    color:var(--muted); padding:6px 14px; border-radius:16px;
+    cursor:pointer; font-family:'Nunito',sans-serif; font-size:0.72rem; font-weight:700; transition:all 0.15s;
+  }
+  .btn-reset:hover { border-color:var(--accent2); color:var(--accent2); }
+
+  .custom-col {
+    background:var(--surface); border:1.5px dashed var(--border2);
+    border-radius:14px; padding:0; margin-bottom:12px;
+    transition:background 0.15s,border-color 0.15s; overflow:hidden;
+  }
+  .custom-col.drag-over { background:#eef3fa; border-color:var(--accent); border-style:solid; }
+  .custom-col-header {
+    display:flex; align-items:center; gap:10px;
+    padding:9px 14px; background:var(--surface2); border-bottom:1.5px dashed var(--border2);
+  }
+  .custom-col.drag-over .custom-col-header { border-bottom-style:solid; border-color:var(--accent); }
+  .custom-col-subjects { padding:8px; display:flex; flex-direction:column; gap:0; min-height:50px; }
+  .custom-col-subjects .subject-card { margin-bottom:6px; cursor:grab; font-size:0.8rem; min-height:42px; }
+  .custom-col-subjects .subject-card:last-child { margin-bottom:0; }
+
+  /* ELECTIVES PANEL */
+  .electives-panel {
+    width:280px; flex-shrink:0;
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:14px; overflow:hidden;
+    box-shadow:0 2px 12px var(--shadow);
+    position:sticky; top:120px;
+  }
+  .electives-header {
+    padding:12px 16px; background:var(--purple-bg);
+    border-bottom:1.5px solid var(--purple-border);
+    display:flex; align-items:center; gap:8px;
+  }
+  .electives-header h3 {
+    font-family:'Crimson Pro',serif; font-size:1rem; font-weight:600; color:var(--purple); flex:1;
+  }
+  .electives-pts-summary {
+    font-size:0.72rem; font-weight:800; color:var(--purple);
+    background:rgba(122,95,166,0.12); border:1px solid var(--purple-border);
+    border-radius:10px; padding:2px 8px; white-space:nowrap;
+  }
+  .electives-body { padding:12px; }
+
+  /* Points bar inside panel */
+  .pts-bar-wrap { margin-bottom:14px; }
+  .pts-bar-label { display:flex; justify-content:space-between; font-size:0.7rem; font-weight:700; color:var(--muted); margin-bottom:6px; }
+  .pts-bar-label span { color:var(--purple); font-family:'Crimson Pro',serif; font-size:0.9rem; }
+  .pts-bar-bg { height:10px; background:var(--surface2); border-radius:5px; border:1px solid var(--border); overflow:hidden; }
+  .pts-bar-fill { height:100%; background:linear-gradient(90deg,var(--purple-border),var(--purple)); border-radius:5px; transition:width 0.4s ease; }
+  .pts-bar-goal { font-size:0.65rem; color:var(--muted); text-align:right; margin-top:3px; }
+
+  /* Add elective form */
+  .add-elective-form { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+  .add-elective-form input, .add-elective-form select {
+    padding:7px 10px; border:1.5px solid var(--border2);
+    border-radius:8px; font-family:'Nunito',sans-serif; font-size:0.78rem;
+    background:var(--surface); color:var(--text); outline:none; transition:border-color 0.15s;
+  }
+  .add-elective-form input:focus, .add-elective-form select:focus { border-color:var(--purple); }
+  .btn-add-elective {
+    background:var(--purple); color:#fff; border:none;
+    border-radius:8px; padding:8px; font-family:'Nunito',sans-serif;
+    font-size:0.78rem; font-weight:700; cursor:pointer; transition:opacity 0.15s;
+  }
+  .btn-add-elective:hover { opacity:0.85; }
+
+  /* Elective list */
+  .electives-list { display:flex; flex-direction:column; gap:6px; max-height:400px; overflow-y:auto; }
+  .elective-item {
+    background:var(--purple-bg); border:1.5px solid var(--purple-border);
+    border-radius:8px; padding:8px 10px;
+    display:flex; align-items:center; gap:8px;
+    cursor:grab; transition:all 0.15s;
+    font-size:0.78rem; font-weight:700;
+  }
+  .elective-item:hover { box-shadow:0 3px 10px rgba(122,95,166,0.2); transform:translateY(-1px); }
+  .elective-item.approved { border-color:var(--green-border); background:var(--green-bg); }
+  .elective-name { flex:1; color:var(--text); }
+  .elective-pts { font-size:0.68rem; font-weight:800; color:var(--purple); background:rgba(122,95,166,0.15); border-radius:6px; padding:2px 6px; white-space:nowrap; flex-shrink:0; }
+  .elective-item.approved .elective-pts { color:var(--green); background:rgba(58,140,92,0.12); }
+  .elective-delete { background:none; border:none; color:var(--muted); cursor:pointer; font-size:0.9rem; line-height:1; padding:0 2px; flex-shrink:0; transition:color 0.12s; }
+  .elective-delete:hover { color:var(--accent2); }
+  /* NOTA BADGE en cards */
+  .nota-badge {
+    font-size:0.65rem; font-weight:800; color:var(--green);
+    background:rgba(58,140,92,0.12); border:1px solid var(--green-border);
+    border-radius:6px; padding:2px 7px; white-space:nowrap;
+    margin-right:18px; flex-shrink:0;
+  }
+  .electives-empty { font-size:0.75rem; color:var(--muted); text-align:center; padding:12px 0; font-style:italic; }
+
+  /* CHARTS */
+  #view-charts { padding:28px 28px; }
+  .charts-title { font-family:'Crimson Pro',serif; font-size:1.3rem; font-weight:600; color:var(--accent); margin-bottom:24px; text-align:center; }
+  .charts-wrapper { display:flex; gap:36px; align-items:flex-start; flex-wrap:wrap; justify-content:center; width:100%; max-width:960px; }
+
+  .pie-container {
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:16px; padding:24px 28px;
+    box-shadow:0 4px 16px var(--shadow);
+    display:flex; flex-direction:column; align-items:center; gap:18px; min-width:260px;
+  }
+  .pie-container h3 { font-family:'Crimson Pro',serif; font-size:1rem; color:var(--text); font-weight:600; text-align:center; }
+  #pie-chart, #pie-hours { cursor:pointer; }
+
+  .pie-legend { display:flex; flex-direction:column; gap:9px; width:100%; }
+  .pie-legend-item {
+    display:flex; align-items:center; gap:10px;
+    font-size:0.82rem; font-weight:700;
+    padding:6px 10px; border-radius:8px;
+    cursor:pointer; transition:background 0.12s; border:1.5px solid transparent;
+  }
+  .pie-legend-item:hover { background:var(--surface2); }
+  .pie-legend-item.active-seg { background:var(--surface2); border-color:var(--border2); }
+  .pie-legend-color { width:13px; height:13px; border-radius:3px; flex-shrink:0; }
+  .pie-legend-label { flex:1; color:var(--text); }
+  .pie-legend-count { font-family:'Crimson Pro',serif; font-size:1rem; color:var(--muted); min-width:36px; text-align:right; }
+
+  .stats-side { display:flex; flex-direction:column; gap:16px; align-items:center; max-width:420px; width:100%; }
+  .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }
+  .stat-card {
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:12px; padding:16px 18px; text-align:center; box-shadow:0 2px 8px var(--shadow);
+  }
+  .stat-card .num { font-family:'Crimson Pro',serif; font-size:2rem; font-weight:600; line-height:1; margin-bottom:3px; }
+  .stat-card .lbl { font-size:0.7rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+  .stat-card.s-total .num { color:var(--text); }
+  .stat-card.s-none  .num { color:var(--muted); }
+  .stat-card.s-cur   .num { color:var(--blue); }
+  .stat-card.s-reg   .num { color:var(--yellow); }
+  .stat-card.s-app   .num { color:var(--green); }
+
+  .progress-wrap {
+    width:100%; background:var(--surface);
+    border:1.5px solid var(--border); border-radius:12px;
+    padding:16px 20px; box-shadow:0 2px 8px var(--shadow);
+  }
+  .progress-label { display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:10px; }
+  .progress-label span { color:var(--green); font-family:'Crimson Pro',serif; font-size:1rem; }
+  .progress-bar-bg { height:14px; background:var(--surface2); border-radius:7px; overflow:hidden; border:1px solid var(--border); display:flex; }
+  .progress-seg { height:100%; transition:width 0.6s ease; }
+  .progress-seg.app { background:var(--green-border); }
+  .progress-seg.cur { background:var(--blue-border); }
+  .progress-seg.reg { background:var(--yellow-border); }
+
+  /* OPTATIVAS PROGRESS BAR CHART */
+  .opts-chart-wrap {
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:16px; padding:24px 28px;
+    box-shadow:0 4px 16px var(--shadow);
+    width:100%; max-width:860px; margin-top:0;
+  }
+  .opts-chart-wrap h3 { font-family:'Crimson Pro',serif; font-size:1rem; color:var(--text); font-weight:600; margin-bottom:18px; }
+  .opts-bar-track {
+    position:relative; height:36px;
+    background:var(--surface2); border:1.5px solid var(--border);
+    border-radius:10px; overflow:visible; margin-bottom:10px;
+  }
+  .opts-bar-fill {
+    position:absolute; left:0; top:0; height:100%;
+    border-radius:10px; display:flex; align-items:center;
+    transition:width 0.5s ease; overflow:hidden;
+    min-width:0;
+  }
+  .opts-bar-segment {
+    height:100%; display:flex; align-items:center;
+    justify-content:center; font-size:0.65rem; font-weight:800;
+    color:rgba(255,255,255,0.9); transition:width 0.5s ease;
+    white-space:nowrap; overflow:hidden; padding:0 4px;
+    flex-shrink:0;
+  }
+  .opts-goal-line {
+    position:absolute; top:-6px; bottom:-6px; width:2px;
+    background:var(--accent2); border-radius:2px;
+  }
+  .opts-goal-label {
+    position:absolute; top:-22px;
+    font-size:0.62rem; font-weight:800; color:var(--accent2);
+    transform:translateX(-50%); white-space:nowrap;
+  }
+  .opts-ticks { display:flex; justify-content:space-between; padding:0 2px; margin-top:4px; }
+  .opts-tick { font-size:0.62rem; color:var(--muted); font-weight:700; }
+  .opts-summary { display:flex; gap:16px; margin-top:14px; flex-wrap:wrap; align-items:center; }
+  .opts-summary-pts {
+    font-family:'Crimson Pro',serif; font-size:1.6rem; font-weight:600; color:var(--purple);
+  }
+  .opts-summary-txt { font-size:0.78rem; color:var(--muted); line-height:1.5; }
+  .opts-summary-txt strong { color:var(--text); }
+  .opts-legend { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .opts-legend-item { display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; color:var(--muted); }
+  .opts-legend-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+
+  /* STATUS BAR */
+  .status-bar {
+    display:flex; gap:20px; padding:10px 28px;
+    background:var(--surface); border-top:1.5px solid var(--border);
+    position:fixed; bottom:0; left:0; right:0;
+    font-size:0.76rem; align-items:center;
+    box-shadow:0 -2px 8px var(--shadow); flex-wrap:wrap;
+  }
+  .stat { color:var(--muted); }
+  .stat span { color:var(--text); font-weight:800; }
+  .stat.s-green  span { color:var(--green); }
+  .stat.s-yellow span { color:var(--yellow); }
+  .stat.s-blue   span { color:var(--blue); }
+  .stat.s-purple span { color:var(--purple); }
+
+  /* TOOLTIP */
+  .tooltip {
+    position:fixed; background:var(--surface);
+    border:1.5px solid var(--accent); border-radius:10px;
+    padding:10px 14px; font-size:0.73rem; max-width:240px;
+    pointer-events:none; z-index:999; display:none;
+    box-shadow:0 6px 24px rgba(0,0,0,0.12); line-height:1.7; color:var(--text);
+  }
+  .tooltip.visible { display:block; }
+  .tooltip strong { color:var(--accent); display:block; margin-bottom:3px; font-size:0.82rem; }
+
+  /* CONTEXT MENU */
+  .ctx-menu {
+    position:fixed; background:var(--surface);
+    border:1.5px solid var(--border2); border-radius:10px;
+    padding:6px; z-index:9999; display:none;
+    box-shadow:0 8px 28px rgba(0,0,0,0.14); min-width:185px;
+  }
+  .ctx-menu.visible { display:block; }
+  .ctx-item {
+    padding:8px 12px; cursor:pointer; border-radius:6px;
+    font-size:0.8rem; font-weight:700;
+    display:flex; align-items:center; gap:9px;
+    transition:background 0.1s; color:var(--text);
+  }
+  .ctx-item:hover { background:var(--surface2); }
+  .ctx-item .dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+  /* SVG */
+  .arrow-line { stroke:#c9bfa8; stroke-width:1.5; fill:none; opacity:0.7; }
+  .arrow-hl     { stroke:var(--accent);  stroke-width:2.5; opacity:1; }
+  .arrow-hl-pre { stroke:var(--accent2); stroke-width:2.5; opacity:1; }
+
+  /* MODAL */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.3);
+    z-index:2000; display:none; align-items:center; justify-content:center;
+  }
+  .modal-overlay.visible { display:flex; }
+  .modal {
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:16px; padding:24px 28px; width:340px; max-width:95vw;
+    box-shadow:0 12px 40px rgba(0,0,0,0.18);
+  }
+  .modal h3 { font-family:'Crimson Pro',serif; font-size:1.1rem; color:var(--purple); margin-bottom:16px; }
+  .modal label { display:block; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:4px; margin-top:12px; text-transform:uppercase; letter-spacing:0.05em; }
+  .modal input, .modal select {
+    width:100%; padding:8px 12px; border:1.5px solid var(--border2);
+    border-radius:8px; font-family:'Nunito',sans-serif; font-size:0.85rem;
+    background:var(--surface); color:var(--text); outline:none; transition:border-color 0.15s;
+  }
+  .modal input:focus, .modal select:focus { border-color:var(--purple); }
+  .modal-pts-hint { font-size:0.7rem; color:var(--muted); margin-top:4px; }
+  .modal-actions { display:flex; gap:10px; margin-top:20px; }
+  .btn-modal-confirm {
+    flex:1; background:var(--purple); color:#fff; border:none;
+    border-radius:8px; padding:9px; font-family:'Nunito',sans-serif;
+    font-size:0.82rem; font-weight:700; cursor:pointer; transition:opacity 0.15s;
+  }
+  .btn-modal-confirm:hover { opacity:0.85; }
+  .btn-modal-cancel {
+    flex:1; background:var(--surface); color:var(--muted); border:1.5px solid var(--border2);
+    border-radius:8px; padding:9px; font-family:'Nunito',sans-serif;
+    font-size:0.82rem; font-weight:700; cursor:pointer; transition:all 0.15s;
+  }
+  .btn-modal-cancel:hover { border-color:var(--accent2); color:var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <h1>📊 Licenciatura en Ciencias de Datos</h1>
+  <span>Plan de Estudios Interactivo</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="plan"   onclick="switchTab('plan')">📋 Plan Sugerido</button>
+  <button class="tab-btn"        data-tab="graph"  onclick="switchTab('graph')">🔗 Correlatividades</button>
+  <button class="tab-btn"        data-tab="custom" onclick="switchTab('custom')">✏️ Personalizado</button>
+  <button class="tab-btn"        data-tab="charts" onclick="switchTab('charts')">📊 Gráficos</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#e4ddd0;border:1px solid #c9bfa8"></div>Sin cursar</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--blue-bg);border:1px solid var(--blue-border)"></div>Cursando</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fdf3dc;border:1px solid #e8b84b"></div>Regularizada</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8f5ee;border:1px solid #6abd8f"></div>Aprobada</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--purple-bg);border:1px solid var(--purple-border)"></div>Optativa</div>
+  <div class="legend-item" style="color:#aaa;font-size:0.67rem">— Click para cambiar · Click derecho para elegir —</div>
+</div>
+
+<!-- PLAN VIEW -->
+<div id="view-plan" class="view active"><div id="plan-content"></div></div>
+
+<!-- GRAPH VIEW -->
+<div id="view-graph" class="view">
+  <div id="graph-container"><svg id="graph-svg"></svg></div>
+</div>
+
+<!-- CUSTOM VIEW -->
+<div id="view-custom" class="view">
+  <div class="custom-main">
+    <div class="custom-toolbar">
+      <span>Arrastrá las materias entre cuatrimestres</span>
+      <button class="btn-reset" onclick="resetCustom()">↺ Resetear</button>
+    </div>
+    <div id="custom-content"></div>
+  </div>
+  <!-- ELECTIVES PANEL -->
+  <div class="electives-panel">
+    <div class="electives-header">
+      <h3>Optativas</h3>
+      <span class="electives-pts-summary" id="opt-pts-summary">0 / 40 hs</span>
+    </div>
+    <div class="electives-body">
+      <div class="pts-bar-wrap">
+        <div class="pts-bar-label">Horas acumuladas <span id="opt-pts-num">0</span></div>
+        <div class="pts-bar-bg"><div class="pts-bar-fill" id="opt-pts-fill" style="width:0%"></div></div>
+      </div>
+      <button class="btn-add-elective" onclick="openElectiveModal()" style="width:100%;margin-bottom:14px">+ Agregar Optativa</button>
+      <div class="electives-list" id="electives-list">
+        <div class="electives-empty">Todavía no hay optativas. ¡Agregá una!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS VIEW -->
+<div id="view-charts" class="view">
+  <div class="charts-title">Progreso de la Carrera</div>
+  <div class="charts-wrapper">
+    <!-- Materias donut -->
+    <div class="pie-container">
+      <h3>Distribución de Materias</h3>
+      <canvas id="pie-chart" width="220" height="220"></canvas>
+      <div class="pie-legend" id="pie-legend"></div>
+    </div>
+    <!-- Hours donut -->
+    <div class="pie-container">
+      <h3>Carga Horaria Semanal</h3>
+      <canvas id="pie-hours" width="220" height="220"></canvas>
+      <div class="pie-legend" id="pie-hours-legend"></div>
+    </div>
+    <!-- Stats + bar -->
+    <div class="stats-side">
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="progress-wrap">
+        <div class="progress-label">Aprobadas sobre el total <span id="pct-label">0%</span></div>
+        <div class="progress-bar-bg">
+          <div class="progress-seg app" id="prog-app" style="width:0%"></div>
+          <div class="progress-seg cur" id="prog-cur" style="width:0%"></div>
+          <div class="progress-seg reg" id="prog-reg" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Optativas bar chart -->
+    <div class="opts-chart-wrap">
+      <h3>📌 Horas de Materias Optativas </h3>
+      <div id="opts-bar-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- CONTEXT MENU -->
+<div class="ctx-menu" id="ctx-menu">
+  <div class="ctx-item" onclick="setStatus('none')">    <div class="dot" style="background:#c9bfa8"></div>Sin cursar</div>
+  <div class="ctx-item" onclick="setStatus('cursando')"><div class="dot" style="background:var(--blue-border)"></div>Cursando</div>
+  <div class="ctx-item" onclick="setStatus('regular')"> <div class="dot" style="background:#e8b84b"></div>Regularizada</div>
+  <div class="ctx-item" onclick="setStatus('approved')"><div class="dot" style="background:#6abd8f"></div>Aprobada</div>
+</div>
+
+<!-- ADD ELECTIVE MODAL -->
+<div class="modal-overlay" id="elective-modal">
+  <div class="modal">
+    <h3>Nueva Materia Optativa</h3>
+    <label>Nombre de la materia</label>
+    <input type="text" id="opt-name" placeholder="Ej: Geometría Diferencial" maxlength="60"/>
+    <label>Horas que aporta</label>
+    <input type="number" id="opt-pts" min="1" max="40" value="8" placeholder="Horas"/>
+    <p class="modal-pts-hint">Cada optativa aporta horas. Necesitás 40 horas de optativas para recibirse.</p>
+    <label>Horas semanales</label>
+    <input type="number" id="opt-hours" min="1" max="20" value="6" placeholder="Hs/semana"/>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeElectiveModal()">Cancelar</button>
+      <button class="btn-modal-confirm" onclick="addElective()">Agregar</button>
+    </div>
+  </div>
+</div>
+<!-- NOTA MODAL -->
+<div class="modal-overlay" id="nota-modal">
+  <div class="modal">
+    <h3>✅ Materia Aprobada</h3>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:4px" id="nota-modal-subject"></p>
+    <label>Nota final (1–10)</label>
+    <input type="number" id="nota-input" min="1" max="10" value="7" placeholder="Nota"/>
+    <p class="modal-pts-hint">Podés dejar el campo vacío si no querés registrar la nota ahora.</p>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeNotaModal()">Cancelar</button>
+      <button class="btn-modal-confirm" onclick="confirmNota()">Guardar</button>
+    </div>
+  </div>
+</div>
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="stat">Total: <span id="stat-total">0</span></div>
+  <div class="stat s-blue">Cursando: <span id="stat-cur">0</span></div>
+  <div class="stat s-yellow">Regularizadas: <span id="stat-reg">0</span></div>
+  <div class="stat s-green">Aprobadas: <span id="stat-app">0</span></div>
+  <div class="stat s-purple">Optativas: <span id="stat-opt">0 hs</span></div>
+  <div class="stat">Progreso: <span id="stat-pct">0%</span></div>
+</div>
+
+<script>
+// ============================
+// DATA
+// ============================
+const SUBJECTS = {
+  'analisis1':        { name:'Análisis 1',                prereqs:[], hours:10 },
+  'algebra1':         { name:'Álgebra 1',                 prereqs:[], hours:10 },
+  'analisis2':        { name:'Análisis 2',                prereqs:['analisis1'], hours:10 },
+  'algo1':            { name:'Algoritmos 1',              prereqs:[], hours:10 },
+  'algo2':            { name:'Algoritmos 2',              prereqs:['algo1', 'algebra1'], hours:15 },
+  'algo3':            { name:'Algoritmos 3',              prereqs:['algo2'], hours:15 },
+  'analisisavanzado': { name:'Análisis Avanzado',         prereqs:['analisis2','algebra1'], hours:10 },
+  'labodatos':        { name:'Laboratorio de Datos',      prereqs:['algo1'], hours:6 },
+  'proba':            { name:'Probabilidad',              prereqs:['analisisavanzado'], hours:10 },
+  'alc':              { name:'Álgebra Lineal Comp',       prereqs:['algo2','algebra1'], hours:10 },
+  'electivanats':     { name:'Electiva Naturales',        prereqs:[], hours:10 },
+  'estadistica':      { name:'Estadística y Cs de Datos', prereqs:['proba'], hours:10 },
+  'invoperativa':     { name:'Investigación Operativa',   prereqs:['analisis2','alc','algo3'], hours:10 },
+  'modeladocont':     { name:'Modelado Continuo',         prereqs:['analisisavanzado','alc'], hours:10 },
+  'Optativas':        { name:'Optativas',                 prereqs:[], hours:10 },
+  'ecuaciones':       { name:'Ecuaciones Diferenciales',  prereqs:[], hours:10 },
+  'analisiscnumerico':{ name:'Análisis Numérico',         prereqs:[], hours:10 },
+  'tesis':            { name:'Tesis de Licenciatura',     prereqs:[], isTesis:true, hours:0 },
+};
+
+const SEMESTERS = [
+  { label:'1er Año — 1er Cuatrimestre', subjects:['algebra1','algo1'] },
+  { label:'1er Año — 2do Cuatrimestre', subjects:['algo2','analisis1'] },
+  { label:'2do Año — 1er Cuatrimestre', subjects:['alc','analisis2', 'labodatos'] },
+  { label:'2do Año — 2do Cuatrimestre', subjects:['electivanats','analisisavanzado'] },
+  { label:'3er Año — 1er Cuatrimestre', subjects:['proba','algo3'] },
+  { label:'3er Año — 2do Cuatrimestre', subjects:['modeladocont','invoperativa','estadistica'] },
+];
+
+const OPT_GOAL = 40; // hours
+
+// Palette for optativas segments in bar chart
+const OPT_COLORS = ['#b09de8','#8c7dd4','#6e5fc4','#5546a8','#7a5fa6','#9b7ed4','#c4b0f0','#d4c4f8','#a085dc','#7058b8'];
+
+let statuses = {};
+try { statuses = JSON.parse(localStorage.getItem('planStatus_datos')||'{}'); } catch(e){}
+
+let customArrangement;
+try { customArrangement = JSON.parse(localStorage.getItem('customArrangement_datos')||'null'); } catch(e){}
+if (!customArrangement) customArrangement = SEMESTERS.map(s=>({...s,subjects:[...s.subjects]}));
+
+// Electives: [{id, name, pts, hours, status}]
+let electives = [];
+try { electives = JSON.parse(localStorage.getItem('electives_datos')||'[]'); } catch(e){}
+
+function saveStatus(){ try{localStorage.setItem('planStatus_datos',JSON.stringify(statuses));}catch(e){} }
+function saveCustom(){ try{localStorage.setItem('customArrangement_datos',JSON.stringify(customArrangement));}catch(e){} }
+function saveElectives(){ try{localStorage.setItem('electives_datos',JSON.stringify(electives));}catch(e){} }
+
+function getStatus(id){ return statuses[id]||'none'; }
+
+function isUnlocked(id){
+  const s=SUBJECTS[id]; if(!s||s.isTesis) return true;
+  return s.prereqs.every(p=>getStatus(p)!=='none');
+}
+
+function statusLabel(st){
+  return st==='none'?'Sin cursar':st==='cursando'?'📘 Cursando':st==='regular'?'⚡ Regularizada':'✅ Aprobada';
+}
+
+// ============================
+// PLAN VIEW
+// ============================
+function renderPlan(){
+  const content=document.getElementById('plan-content');
+  content.innerHTML='';
+  SEMESTERS.forEach((sem,si)=>{
+    const section=document.createElement('div');
+    section.className='sem-section';
+    const parts=sem.label.split('—');
+    const yearPart=(parts[0]||'').trim();
+    const cuatriPart=(parts[1]||'').trim();
+    // Total hours for semester
+    const semHours=sem.subjects.reduce((s,id)=>s+(SUBJECTS[id]?.hours||0),0);
+    section.innerHTML=`<div class="sem-section-header">
+      <span class="sem-year-badge">${yearPart}</span>
+      ${cuatriPart?`<span class="sem-label">${cuatriPart}</span>`:''}
+      ${semHours>0?`<span class="sem-hours-total">⏱ ${semHours} hs/sem</span>`:''}
+    </div><div class="sem-subjects-list" id="psem-${si}"></div>`;
+    content.appendChild(section);
+    const list=document.getElementById(`psem-${si}`);
+    sem.subjects.forEach(id=>{
+      const subj=SUBJECTS[id]; if(!subj) return;
+      if(subj.isTesis){ list.innerHTML='<div class="tesis-card" style="margin:0">📄 Tesis de Licenciatura</div>'; return; }
+      list.appendChild(makeCard(id,subj));
+    });
+  });
+}
+
+function makeCard(id,subj){
+  const status=getStatus(id), unlocked=isUnlocked(id);
+  const card=document.createElement('div');
+  card.className=`subject-card ${status} ${!unlocked?'locked':''}`;
+  card.dataset.id=id;
+  const nota=statuses[id+'_nota'];
+  card.innerHTML=`<span class="subject-name">${subj.name}</span>
+    ${status==='approved'&&nota?`<span class="nota-badge">${nota}</span>`:''}
+    <span class="subject-hours">${subj.hours} hs/sem</span>
+    <div class="status-dot"></div>`;
+  card.addEventListener('contextmenu',e=>showCtxMenu(e,id));
+  card.addEventListener('mouseenter',e=>showTooltip(e,id));
+  card.addEventListener('mouseleave',hideTooltip);
+  card.addEventListener('click',()=>cycleStatus(id));
+  return card;
+}
+
+// ============================
+// GRAPH VIEW
+// ============================
+const GP={
+  'algebra1':[18,6],'algo1':[50,6],'analisis1':[80,6],
+  'labodatos':[18,22],'algo2':[50,22],'analisis2':[80,22],
+  'alc':[30,40],'analisisavanzado':[68,40],
+  'electivanats':[18,57],'algo3':[46,57],'proba':[74,57],
+  'invoperativa':[18,73],'estadistica':[50,73],
+  'modeladocont':[30,88],'series':[55,88],
+  'nlp':[30,97],'etica':[65,97],
+};
+
+function renderGraph(){
+  const container=document.getElementById('graph-container');
+  const svg=document.getElementById('graph-svg');
+  container.querySelectorAll('.graph-node').forEach(n=>n.remove());
+  svg.innerHTML='';
+  const W=container.clientWidth||860, H=container.clientHeight||560;
+  let html=`<defs>
+    <marker id="ah" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#c9bfa8"/></marker>
+    <marker id="ah-hl" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#5b7fa6"/></marker>
+    <marker id="ah-pre" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#c0603a"/></marker>
+  </defs>`;
+  Object.entries(SUBJECTS).forEach(([id,subj])=>{
+    if(subj.isTesis||!GP[id]) return;
+    const [tx,ty]=GP[id];
+    subj.prereqs.forEach(pid=>{
+      if(!GP[pid]) return;
+      const [px,py]=GP[pid];
+      const x1=px/100*W,y1=py/100*H,x2=tx/100*W,y2=ty/100*H;
+      const mx=(x1+x2)/2,my=(y1+y2)/2-16;
+      html+=`<path class="arrow-line" data-from="${pid}" data-to="${id}" d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" marker-end="url(#ah)"/>`;
+    });
+  });
+  svg.innerHTML=html;
+  Object.entries(SUBJECTS).forEach(([id,subj])=>{
+    if(subj.isTesis||!GP[id]) return;
+    const [px,py]=GP[id];
+    const node=document.createElement('div');
+    node.className=`graph-node ${getStatus(id)} ${!isUnlocked(id)?'locked':''}`;
+    node.dataset.id=id;
+    node.style.left=(px/100*W)+'px';
+    node.style.top=(py/100*H)+'px';
+    node.textContent=subj.name;
+    node.addEventListener('mouseenter',()=>highlightNode(id));
+    node.addEventListener('mouseleave',clearHighlight);
+    node.addEventListener('contextmenu',e=>showCtxMenu(e,id));
+    node.addEventListener('click',()=>cycleStatus(id));
+    container.appendChild(node);
+  });
+}
+function highlightNode(id){
+  const subj=SUBJECTS[id]; if(!subj) return;
+  clearHighlight();
+  document.querySelectorAll(`.graph-node[data-id="${id}"]`).forEach(n=>n.classList.add('hl-self'));
+  subj.prereqs.forEach(pid=>document.querySelectorAll(`.graph-node[data-id="${pid}"]`).forEach(n=>n.classList.add('hl-prereq')));
+  Object.entries(SUBJECTS).forEach(([tid,ts])=>{ if(!ts.isTesis&&ts.prereqs.includes(id)) document.querySelectorAll(`.graph-node[data-id="${tid}"]`).forEach(n=>n.classList.add('hl-unlocks')); });
+  document.querySelectorAll('.arrow-line').forEach(a=>{
+    if(a.dataset.to===id){a.classList.add('arrow-hl-pre');a.setAttribute('marker-end','url(#ah-pre)');}
+    else if(a.dataset.from===id){a.classList.add('arrow-hl');a.setAttribute('marker-end','url(#ah-hl)');}
+  });
+}
+function clearHighlight(){
+  document.querySelectorAll('.graph-node').forEach(n=>n.classList.remove('hl-self','hl-prereq','hl-unlocks'));
+  document.querySelectorAll('.arrow-line').forEach(a=>{a.classList.remove('arrow-hl','arrow-hl-pre');a.setAttribute('marker-end','url(#ah)');});
+}
+
+// ============================
+// CUSTOM VIEW
+// ============================
+let dragging=false;
+
+function renderCustom(){
+  const content=document.getElementById('custom-content');
+  content.innerHTML='';
+  customArrangement.forEach((sem,si)=>{
+    const col=document.createElement('div');
+    col.className='custom-col'; col.dataset.semIdx=si;
+    const parts=sem.label.split('—');
+    const yearPart=(parts[0]||'').trim();
+    const cuatriPart=(parts[1]||'').trim();
+    const hdr=document.createElement('div');
+    hdr.className='custom-col-header';
+    hdr.innerHTML=`<span class="sem-year-badge">${yearPart}</span>${cuatriPart?`<span class="sem-label">${cuatriPart}</span>`:''}`;
+    col.appendChild(hdr);
+    const list=document.createElement('div');
+    list.className='custom-col-subjects';
+    sem.subjects.forEach(id=>{
+      const subj=SUBJECTS[id]; if(!subj) return;
+      const card=document.createElement('div');
+      if(subj.isTesis){
+        card.className='subject-card';
+        card.style.background='linear-gradient(135deg,#eef3fa,#f0eef8)';
+        card.style.borderColor='#b5c9e0'; card.style.cursor='grab';
+        card.innerHTML=`<span class="subject-name">📄 ${subj.name}</span>`;
+      } else {
+        card.className=`subject-card ${getStatus(id)}`;
+        card.innerHTML=`<span class="subject-name">${subj.name}</span><span class="subject-hours">${subj.hours} hs/sem</span><div class="status-dot"></div>`;
+        card.addEventListener('contextmenu',e=>showCtxMenu(e,id));
+        card.addEventListener('click',()=>{ if(!dragging) cycleStatus(id); });
+      }
+      card.dataset.id=id; card.draggable=true;
+      card.addEventListener('dragstart',e=>{ dragging=true; e.dataTransfer.setData('text',id); setTimeout(()=>card.style.opacity='0.35',0); });
+      card.addEventListener('dragend',()=>{ card.style.opacity='1'; dragging=false; });
+      list.appendChild(card);
+    });
+    // Optativas assigned to this semester
+    electives.filter(o=>o.semIdx===si).forEach(opt=>{
+      const card=makeOptCard(opt,si);
+      list.appendChild(card);
+    });
+    col.appendChild(list);
+    col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('drag-over');});
+    col.addEventListener('dragleave',()=>col.classList.remove('drag-over'));
+    col.addEventListener('drop',e=>{
+      e.preventDefault(); col.classList.remove('drag-over');
+      const sid=e.dataTransfer.getData('text');
+      const oid=e.dataTransfer.getData('opt');
+      if(oid){ moveElective(oid,si); }
+      else if(sid){ moveSubject(sid,si); }
+    });
+    content.appendChild(col);
+  });
+  renderElectivesList();
+}
+
+function makeOptCard(opt, semIdx){
+  const card=document.createElement('div');
+  card.className='subject-card optativa';
+  card.style.borderStyle='dashed';
+  card.dataset.optId=opt.id;
+  card.draggable=true;
+  card.innerHTML=`<span class="subject-name">${opt.name}</span><span class="opt-pts-badge">${opt.pts} pt${opt.pts!==1?'s':''}</span><div class="status-dot" style="background:var(--purple-border)"></div>`;
+  card.addEventListener('dragstart',e=>{
+    dragging=true;
+    e.dataTransfer.setData('opt',opt.id);
+    setTimeout(()=>card.style.opacity='0.35',0);
+  });
+  card.addEventListener('dragend',()=>{ card.style.opacity='1'; dragging=false; });
+  return card;
+}
+
+function getCustomSemIdx(id){ return customArrangement.findIndex(s=>s.subjects.includes(id)); }
+function moveSubject(id,toSemIdx){
+  const from=getCustomSemIdx(id);
+  if(from===-1||from===toSemIdx) return;
+  customArrangement[from].subjects=customArrangement[from].subjects.filter(s=>s!==id);
+  customArrangement[toSemIdx].subjects.push(id);
+  saveCustom(); renderCustom();
+}
+function moveElective(oid,toSemIdx){
+  const opt=electives.find(o=>o.id===oid);
+  if(!opt) return;
+  opt.semIdx=toSemIdx;
+  saveElectives(); renderCustom();
+}
+function resetCustom(){
+  customArrangement=SEMESTERS.map(s=>({...s,subjects:[...s.subjects]}));
+  saveCustom(); renderCustom();
+}
+
+// ============================
+// ELECTIVES
+// ============================
+function renderElectivesList(){
+  const list=document.getElementById('electives-list');
+  const totalPts=electives.reduce((s,o)=>s+o.pts,0);
+  const pct=Math.min(100,totalPts/OPT_GOAL*100);
+  document.getElementById('opt-pts-fill').style.width=pct+'%';
+  document.getElementById('opt-pts-num').textContent=totalPts;
+  document.getElementById('opt-pts-summary').textContent=`${totalPts} / ${OPT_GOAL} hs`;
+  document.getElementById('stat-opt').textContent=`${totalPts} hs`;
+
+  if(electives.length===0){
+    list.innerHTML='<div class="electives-empty">No hay optativas aún</div>';
+    return;
+  }
+  list.innerHTML='';
+  electives.forEach((opt,i)=>{
+    const item=document.createElement('div');
+    item.className='elective-item'; item.dataset.optId=opt.id; item.draggable=true;
+    item.innerHTML=`<span class="elective-name">${opt.name}</span>
+      <span class="elective-pts">${opt.pts} pt${opt.pts!==1?'s':''} · ${opt.hours}hs</span>
+      <button class="elective-delete" title="Eliminar" onclick="deleteElective('${opt.id}')">✕</button>`;
+    item.addEventListener('dragstart',e=>{
+      dragging=true; e.dataTransfer.setData('opt',opt.id);
+      setTimeout(()=>item.style.opacity='0.4',0);
+    });
+    item.addEventListener('dragend',()=>{ item.style.opacity='1'; dragging=false; });
+    list.appendChild(item);
+  });
+}
+
+function openElectiveModal(){
+  document.getElementById('opt-name').value='';
+  document.getElementById('opt-pts').value=3;
+  document.getElementById('opt-hours').value=6;
+  document.getElementById('elective-modal').classList.add('visible');
+  setTimeout(()=>document.getElementById('opt-name').focus(),100);
+}
+function closeElectiveModal(){ document.getElementById('elective-modal').classList.remove('visible'); }
+
+function addElective(){
+  const name=document.getElementById('opt-name').value.trim();
+  const pts=parseInt(document.getElementById('opt-pts').value)||1;
+  const hours=parseInt(document.getElementById('opt-hours').value)||6;
+  if(!name){ document.getElementById('opt-name').focus(); return; }
+  const clampedPts=Math.max(1,Math.min(5,pts));
+  const clampedHours=Math.max(1,Math.min(20,hours));
+  electives.push({ id:'opt_'+Date.now(), name, pts:clampedPts, hours:clampedHours, semIdx:null });
+  saveElectives(); closeElectiveModal();
+  renderCustom();
+  const active=document.querySelector('.tab-btn.active').dataset.tab;
+  if(active==='charts') renderCharts();
+  updateStats();
+}
+
+function deleteElective(id){
+  electives=electives.filter(o=>o.id!==id);
+  saveElectives(); renderCustom();
+  const active=document.querySelector('.tab-btn.active').dataset.tab;
+  if(active==='charts') renderCharts();
+  updateStats();
+}
+
+document.getElementById('elective-modal').addEventListener('click',function(e){
+  if(e.target===this) closeElectiveModal();
+});
+
+// ============================
+// CHARTS VIEW
+// ============================
+let activeSegment=null;
+let activeHoursSegment=null;
+let chartData=[];
+let hoursData=[];
+
+function renderCharts(){
+  const ids=Object.keys(SUBJECTS).filter(id=>!SUBJECTS[id].isTesis);
+  const total=ids.length;
+  const app=ids.filter(id=>getStatus(id)==='approved').length;
+  const cur=ids.filter(id=>getStatus(id)==='cursando').length;
+  const reg=ids.filter(id=>getStatus(id)==='regular').length;
+  const none=total-app-cur-reg;
+
+  // ---- Materias donut ----
+  chartData=[
+    {label:'Aprobadas',    value:app,  color:'#6abd8f', pct:total?Math.round(app/total*100):0},
+    {label:'Regularizadas',value:reg,  color:'#e8b84b', pct:total?Math.round(reg/total*100):0},
+    {label:'Cursando',     value:cur,  color:'#7aaee8', pct:total?Math.round(cur/total*100):0},
+    {label:'Sin cursar',   value:none, color:'#ddd5c0', pct:total?Math.round(none/total*100):0},
+  ];
+  drawDonut('pie-chart', chartData, activeSegment, app, total, 'aprobado');
+  renderDonutLegend('pie-legend', chartData, activeSegment, total, (i)=>{ activeSegment=(activeSegment===i)?null:i; renderCharts(); });
+
+  // ---- Hours donut ----
+  const totalHours=ids.reduce((s,id)=>s+(SUBJECTS[id].hours||0),0);
+  const appH=ids.filter(id=>getStatus(id)==='approved').reduce((s,id)=>s+(SUBJECTS[id].hours||0),0);
+  const curH=ids.filter(id=>getStatus(id)==='cursando').reduce((s,id)=>s+(SUBJECTS[id].hours||0),0);
+  const regH=ids.filter(id=>getStatus(id)==='regular').reduce((s,id)=>s+(SUBJECTS[id].hours||0),0);
+  const noneH=totalHours-appH-curH-regH;
+  hoursData=[
+    {label:'Aprobadas',    value:appH,  color:'#6abd8f', pct:totalHours?Math.round(appH/totalHours*100):0, unit:'hs'},
+    {label:'Regularizadas',value:regH,  color:'#e8b84b', pct:totalHours?Math.round(regH/totalHours*100):0, unit:'hs'},
+    {label:'Cursando',     value:curH,  color:'#7aaee8', pct:totalHours?Math.round(curH/totalHours*100):0, unit:'hs'},
+    {label:'Sin cursar',   value:noneH, color:'#ddd5c0', pct:totalHours?Math.round(noneH/totalHours*100):0, unit:'hs'},
+  ];
+  drawDonut('pie-hours', hoursData, activeHoursSegment, appH, totalHours, 'hs aprobadas', true);
+  renderDonutLegend('pie-hours-legend', hoursData, activeHoursSegment, totalHours, (i)=>{ activeHoursSegment=(activeHoursSegment===i)?null:i; renderCharts(); }, true);
+
+  // ---- Stats grid ----
+  // Promedio de materias con nota cargada
+  const notasM=ids.filter(id=>getStatus(id)==='approved'&&statuses[id+'_nota']).map(id=>statuses[id+'_nota']);
+  const notasO=electives.filter(o=>o.status==='approved'&&o.nota).map(o=>o.nota);
+  const todasNotas=[...notasM,...notasO];
+  const promedio=todasNotas.length?(todasNotas.reduce((s,n)=>s+n,0)/todasNotas.length).toFixed(2):null;
+
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card s-total"><div class="num">${total}</div><div class="lbl">Total</div></div>
+    <div class="stat-card s-none"><div class="num">${none}</div><div class="lbl">Sin Cursar</div></div>
+    <div class="stat-card s-cur"><div class="num">${cur}</div><div class="lbl">Cursando</div></div>
+    <div class="stat-card s-reg"><div class="num">${reg}</div><div class="lbl">Regularizadas</div></div>
+    <div class="stat-card s-app"><div class="num">${app}</div><div class="lbl">Aprobadas</div></div>
+    <div class="stat-card" style="border-color:var(--purple-border)"><div class="num" style="color:var(--purple);font-size:1.4rem">${electives.reduce((s,o)=>s+o.pts,0)}<span style="font-size:1rem"> / 15</span></div><div class="lbl">Pts Optativas</div></div>
+    <div class="stat-card s-app" style="grid-column:1/-1"><div class="num" style="font-size:2.4rem">${promedio??'—'}</div><div class="lbl">Promedio${todasNotas.length?` (${todasNotas.length} mat.)`:'  — sin notas cargadas'}</div></div>
+  `;
+
+  const appPct=total>0?app/total*100:0;
+  const curPct=total>0?cur/total*100:0;
+  const regPct=total>0?reg/total*100:0;
+  document.getElementById('prog-app').style.width=appPct+'%';
+  document.getElementById('prog-cur').style.width=curPct+'%';
+  document.getElementById('prog-reg').style.width=regPct+'%';
+  document.getElementById('pct-label').textContent=Math.round(appPct)+'%';
+
+  // ---- Optativas bar ----
+  renderOptBar();
+}
+
+function drawDonut(canvasId, data, highlightIdx, primaryVal, totalVal, centerLabel, showRaw=false){
+  const canvas=document.getElementById(canvasId);
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2;
+  const total=data.reduce((s,d)=>s+d.value,0);
+  const r=Math.min(W,H)*0.44, inner=r*0.52;
+  const explode=9;
+
+  if(total===0){
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle='#ddd5c0'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2); ctx.fillStyle='#fffdf8'; ctx.fill();
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#8a7d6a'; ctx.font=`700 11px "Nunito",sans-serif`; ctx.fillText('Sin datos',cx,cy);
+    return;
+  }
+
+  const slices=[];
+  let startAngle=-Math.PI/2;
+  data.forEach((d,i)=>{ const angle=(d.value/total)*Math.PI*2; slices.push({startAngle,endAngle:startAngle+angle,midAngle:startAngle+angle/2,idx:i,d}); startAngle+=angle; });
+
+  slices.forEach(s=>{
+    if(s.d.value===0) return;
+    const isHL=(highlightIdx===s.idx);
+    const ox=isHL?Math.cos(s.midAngle)*explode:0, oy=isHL?Math.sin(s.midAngle)*explode:0;
+    ctx.save(); ctx.translate(ox,oy);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,isHL?r*1.06:r,s.startAngle,s.endAngle); ctx.closePath();
+    ctx.fillStyle=s.d.color; ctx.fill();
+    ctx.strokeStyle='#fffdf8'; ctx.lineWidth=isHL?3.5:2.5; ctx.stroke();
+    ctx.restore();
+  });
+
+  ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2); ctx.fillStyle='#fffdf8'; ctx.fill();
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+
+  if(highlightIdx!==null && data[highlightIdx]){
+    const d=data[highlightIdx];
+    ctx.fillStyle=d.color;
+    ctx.font=`bold ${Math.round(r*0.36)}px "Crimson Pro",serif`;
+    ctx.fillText(showRaw?d.value+' hs':d.pct+'%',cx,cy-8);
+    ctx.fillStyle='#8a7d6a'; ctx.font=`700 10px "Nunito",sans-serif`;
+    ctx.fillText(d.label,cx,cy+11);
+  } else {
+    const pct=totalVal>0?Math.round(primaryVal/totalVal*100):0;
+    ctx.fillStyle='#3a8c5c';
+    ctx.font=`bold ${Math.round(r*0.36)}px "Crimson Pro",serif`;
+    ctx.fillText(showRaw?primaryVal+' hs':pct+'%',cx,cy-8);
+    ctx.fillStyle='#8a7d6a'; ctx.font=`700 10px "Nunito",sans-serif`;
+    ctx.fillText(centerLabel,cx,cy+11);
+  }
+}
+
+function renderDonutLegend(legendId, data, activeIdx, total, onToggle, showRaw=false){
+  const legend=document.getElementById(legendId);
+  legend.innerHTML='';
+  data.forEach((d,i)=>{
+    const item=document.createElement('div');
+    item.className='pie-legend-item'+(activeIdx===i?' active-seg':'');
+    const countStr=showRaw?`${d.value} hs`:`${d.value} / ${total}`;
+    item.innerHTML=`<div class="pie-legend-color" style="background:${d.color}"></div>
+      <span class="pie-legend-label">${d.label}</span>
+      <span class="pie-legend-count">${countStr}</span>`;
+    item.addEventListener('click',()=>onToggle(i));
+    legend.appendChild(item);
+  });
+}
+
+// Canvas click for both donuts
+function addDonutClickListener(canvasId, dataGetter, activeGetter, activeSetter){
+  document.getElementById(canvasId).addEventListener('click',function(e){
+    const data=dataGetter();
+    if(!data.length) return;
+    const rect=this.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    const W=this.width, H=this.height, cx=W/2, cy=H/2;
+    const r=Math.min(W,H)*0.44, inner=r*0.52;
+    const dx=mx-cx, dy=my-cy, dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<inner||dist>r*1.1){ activeSetter(null); renderCharts(); return; }
+    let angle=Math.atan2(dy,dx);
+    if(angle<-Math.PI/2) angle+=Math.PI*2;
+    let start=-Math.PI/2;
+    const total=data.reduce((s,d)=>s+d.value,0);
+    for(let i=0;i<data.length;i++){
+      const slice=(data[i].value/total)*Math.PI*2;
+      if(angle>=start&&angle<start+slice){ const cur=activeGetter(); activeSetter(cur===i?null:i); renderCharts(); return; }
+      start+=slice;
+    }
+    activeSetter(null); renderCharts();
+  });
+}
+addDonutClickListener('pie-chart', ()=>chartData, ()=>activeSegment, v=>{ activeSegment=v; });
+addDonutClickListener('pie-hours', ()=>hoursData, ()=>activeHoursSegment, v=>{ activeHoursSegment=v; });
+
+// ---- Optativas bar chart ----
+function renderOptBar(){
+  const container=document.getElementById('opts-bar-container');
+  const totalPts=electives.reduce((s,o)=>s+o.pts,0);
+  // displayMax is the scale of the track (always at least OPT_GOAL)
+  const displayMax=Math.max(OPT_GOAL, totalPts);
+  // The filled portion of the track as % of total track width
+  const fillPct=Math.min(100, (totalPts/displayMax)*100);
+  const goalPct=(OPT_GOAL/displayMax)*100;
+
+  if(electives.length===0){
+    container.innerHTML=`<div style="color:var(--muted);font-size:0.8rem;padding:12px 0;text-align:center">Todavía no hay optativas cargadas. Agregá algunas en la vista Personalizada.</div>`;
+    return;
+  }
+
+  // Each segment gets flex-grow proportional to its pts so they fill the bar naturally
+  // The bar-fill itself gets width = fillPct% of the track
+  let segmentsHTML='';
+  electives.forEach((opt,i)=>{
+    const col=OPT_COLORS[i%OPT_COLORS.length];
+    const label=`${opt.name} (${opt.pts} hs aportadas)`;
+    // flex-grow = pts so proportional widths inside the fill
+    segmentsHTML+=`<div class="opts-bar-segment" style="flex:${opt.pts} 0 0;background:${col};min-width:0" title="${label}">${opt.pts>=2?opt.pts+'hs':''}</div>`;
+  });
+
+  // Number labels below the track
+  const step=Math.ceil(displayMax/4);
+  const ticks=[0,step,step*2,step*3,displayMax].filter((v,i,a)=>a.indexOf(v)===i);
+
+  const barHTML=`
+    <div class="opts-bar-track">
+      <div class="opts-bar-fill" style="width:${fillPct}%;display:flex;border-radius:10px;overflow:hidden;">${segmentsHTML}</div>
+      <div class="opts-goal-line" style="left:${goalPct}%">
+      </div>
+    </div>
+    <div class="opts-ticks">
+      ${ticks.map(t=>`<span class="opts-tick">${t}</span>`).join('')}
+    </div>
+    <div class="opts-summary">
+      <span class="opts-summary-pts">${totalPts} / ${OPT_GOAL} hs</span>
+      <div class="opts-summary-txt">
+        <strong>${totalPts >= OPT_GOAL ? '🎉 ¡Meta alcanzada!' : `Faltan ${OPT_GOAL-totalPts} horas`}</strong><br>
+        ${electives.length} optativa${electives.length!==1?'s':''} cargada${electives.length!==1?'s':''}
+      </div>
+    </div>
+    <div class="opts-legend">
+      ${electives.map((opt,i)=>{
+        const col=OPT_COLORS[i%OPT_COLORS.length];
+        return `<div class="opts-legend-item"><div class="opts-legend-dot" style="background:${col}"></div>${opt.name} (${opt.pts} hs)</div>`;
+      }).join('')}
+    </div>`;
+  container.innerHTML=barHTML;
+}
+
+// ============================
+// STATUS LOGIC
+// ============================
+let ctxTargetId=null;
+let notaPendingId=null;
+let notaPendingIsOpt=false;
+
+const STATUS_CYCLE=['none','cursando','regular','approved'];
+
+function cycleStatus(id){
+  const cur=getStatus(id);
+  const next=STATUS_CYCLE[(STATUS_CYCLE.indexOf(cur)+1)%STATUS_CYCLE.length];
+  if(next==='approved') openNotaModal(id, false);
+  else setStatusDirect(id, next);
+}
+function setStatus(status){
+  if(!ctxTargetId) return;
+  hideCtxMenu();
+  if(status==='approved') openNotaModal(ctxTargetId, false);
+  else setStatusDirect(ctxTargetId, status);
+}
+function setStatusDirect(id, status){
+  statuses[id]=status; saveStatus(); refreshAll();
+}
+
+// ---- NOTA MODAL ----
+function openNotaModal(id, isOpt){
+  notaPendingId=id; notaPendingIsOpt=isOpt;
+  const name = isOpt
+    ? (electives.find(o=>o.id===id)?.name || 'Optativa')
+    : (SUBJECTS[id]?.name || id);
+  document.getElementById('nota-modal-subject').textContent = name;
+  document.getElementById('nota-input').value = '';
+  document.getElementById('nota-modal').classList.add('visible');
+  setTimeout(()=>document.getElementById('nota-input').focus(), 100);
+}
+function closeNotaModal(){
+  document.getElementById('nota-modal').classList.remove('visible');
+  notaPendingId=null; notaPendingIsOpt=false;
+}
+function confirmNota(){
+  if(!notaPendingId) return;
+  const raw=parseInt(document.getElementById('nota-input').value);
+  const nota=(raw>=1&&raw<=10)?raw:null;
+  if(notaPendingIsOpt){
+    const opt=electives.find(o=>o.id===notaPendingId);
+    if(opt){ opt.nota=nota; opt.status='approved'; saveElectives(); }
+    closeNotaModal(); renderCustom();
+    if(document.querySelector('.tab-btn.active').dataset.tab==='charts') renderCharts();
+    updateStats();
+  } else {
+    const id=notaPendingId;
+    statuses[id]='approved';
+    if(nota) statuses[id+'_nota']=nota; else delete statuses[id+'_nota'];
+    saveStatus(); closeNotaModal(); refreshAll();
+  }
+}
+document.getElementById('nota-modal').addEventListener('click',function(e){
+  if(e.target===this) closeNotaModal();
+});
+function refreshAll(){
+  const active=document.querySelector('.tab-btn.active').dataset.tab;
+  if(active==='plan') renderPlan();
+  else if(active==='graph') renderGraph();
+  else if(active==='custom') renderCustom();
+  else if(active==='charts') renderCharts();
+  updateStats();
+}
+function updateStats(){
+  const ids=Object.keys(SUBJECTS).filter(id=>!SUBJECTS[id].isTesis);
+  const total=ids.length;
+  const cur=ids.filter(id=>getStatus(id)==='cursando').length;
+  const reg=ids.filter(id=>getStatus(id)==='regular').length;
+  const app=ids.filter(id=>getStatus(id)==='approved').length;
+  document.getElementById('stat-total').textContent=total;
+  document.getElementById('stat-cur').textContent=cur;
+  document.getElementById('stat-reg').textContent=reg;
+  document.getElementById('stat-app').textContent=app;
+  document.getElementById('stat-pct').textContent=Math.round(app/total*100)+'%';
+  // opt pts
+  const totalPts=electives.reduce((s,o)=>s+o.pts,0);
+  document.getElementById('stat-opt').textContent=`${totalPts} hs`;
+  if(document.getElementById('opt-pts-summary')){
+    document.getElementById('opt-pts-summary').textContent=`${totalPts} / ${OPT_GOAL} hs`;
+    document.getElementById('opt-pts-fill').style.width=Math.min(100,totalPts/OPT_GOAL*100)+'%';
+    document.getElementById('opt-pts-num').textContent=totalPts;
+  }
+}
+
+// ============================
+// CONTEXT MENU
+// ============================
+function showCtxMenu(e,id){ e.preventDefault(); ctxTargetId=id; const m=document.getElementById('ctx-menu'); m.style.left=e.clientX+'px'; m.style.top=e.clientY+'px'; m.classList.add('visible'); }
+function hideCtxMenu(){ document.getElementById('ctx-menu').classList.remove('visible'); ctxTargetId=null; }
+document.addEventListener('click',hideCtxMenu);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ hideCtxMenu(); closeElectiveModal(); } });
+
+// ============================
+// TOOLTIP
+// ============================
+function showTooltip(e,id){
+  const subj=SUBJECTS[id]; if(!subj||subj.isTesis) return;
+  const status=getStatus(id), unlocked=isUnlocked(id);
+  const prereqNames=subj.prereqs.map(p=>SUBJECTS[p]?.name||p).join(', ')||'Ninguna';
+  const unlocks=Object.entries(SUBJECTS).filter(([,ts])=>!ts.isTesis&&ts.prereqs.includes(id)).map(([,ts])=>ts.name).join(', ')||'Ninguna';
+  const tt=document.getElementById('tooltip');
+  tt.innerHTML=`<strong>${subj.name}</strong>Estado: ${statusLabel(status)}<br>Carga: ${subj.hours} hs/sem<br>${!unlocked?'🔒 Bloqueada<br>':''}Correlatividades: ${prereqNames}<br>Desbloquea: ${unlocks}`;
+  tt.classList.add('visible'); moveTooltip(e);
+}
+function moveTooltip(e){ const tt=document.getElementById('tooltip'); let x=e.clientX+14,y=e.clientY+14; if(x+250>window.innerWidth) x=e.clientX-250; if(y+170>window.innerHeight) y=e.clientY-170; tt.style.left=x+'px'; tt.style.top=y+'px'; }
+function hideTooltip(){ document.getElementById('tooltip').classList.remove('visible'); }
+document.addEventListener('mousemove',e=>{ if(document.getElementById('tooltip').classList.contains('visible')) moveTooltip(e); });
+
+// ============================
+// TABS
+// ============================
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add('active');
+  document.getElementById(`view-${name}`).classList.add('active');
+  if(name==='plan') renderPlan();
+  else if(name==='graph') setTimeout(renderGraph,50);
+  else if(name==='custom') renderCustom();
+  else if(name==='charts') renderCharts();
+}
+
+// ============================
+// INIT
+// ============================
+renderPlan();
+updateStats();
+window.addEventListener('resize',()=>{ if(document.getElementById('view-graph').classList.contains('active')) renderGraph(); });
+</script>
+</body>
+</html>
